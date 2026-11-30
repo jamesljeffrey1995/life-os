@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life OS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<meta name="theme-color" content="#0f6b5c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky tab bar, single-column content that goes 2-3 columns on wide screens */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#14201d; --muted:#5d6b67; --line:#dbe2df;
+  --accent:#0f6b5c; --accent-ink:#ffffff; --good:#1f8a4c; --warn:#b7791f; --bad:#b83a3a;
+  --font-display:'Bricolage Grotesque',system-ui,sans-serif; --font-body:'IBM Plex Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1514; --surface:#162120; --ink:#e6efec; --muted:#93a39e; --line:#273532;
+  --accent:#4fc3ad; --accent-ink:#06201b; --good:#4cc380; --warn:#e0a94a; --bad:#ec7878; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e1514; --surface:#162120; --ink:#e6efec; --muted:#93a39e; --line:#273532;
+  --accent:#4fc3ad; --accent-ink:#06201b; --good:#4cc380; --warn:#e0a94a; --bad:#ec7878; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body)}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:22px;margin-bottom:12px} h3{font-size:16px;margin-bottom:8px}
+header{padding:calc(16px + env(safe-area-inset-top)) 16px 0;max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:26px}
+header small{color:var(--muted)}
+nav{position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line);margin-top:12px}
+nav div{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;color:var(--muted);font:600 14px var(--font-body);cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.tile .big{font:700 28px var(--font-display);font-variant-numeric:tabular-nums}
+.tile .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tile .sub{color:var(--muted);font-size:13px}
+.good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit;min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.form{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:end}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:8px 14px;font:600 14px var(--font-body);cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:3px 8px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:12px}
+.scroll{overflow-x:auto}
+.ai{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:10px;margin-top:10px;font-size:14px}
+.ai:empty{display:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.topic{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.topic small{color:var(--muted);display:block}
+.task{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.task input[type=checkbox]{width:auto}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.note{color:var(--muted);font-size:13px}
+svg text{fill:var(--muted);font:11px var(--font-body)}
+.empty{color:var(--muted);padding:8px 0}
+#status{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header><h1>Life OS</h1><small id="status">Loading…</small></header>
+<nav><div role="tablist" id="tabs"></div></nav>
+<main id="main"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+var $=function(s,r){return (r||document).querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function today(){return new Date().toISOString().slice(0,10)}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:null}
+function avg(a){a=a.filter(function(x){return x!=null});return a.length?a.reduce(function(s,x){return s+x},0)/a.length:null}
+function f1(x,d){return x==null?"–":x.toFixed(d==null?1:d)}
+function gbp(x){return x==null?"–":"£"+Math.round(x).toLocaleString("en-GB")}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function spark(vals,w,h){
+  var v=vals.filter(function(x){return x!=null});
+  if(v.length<2)return '<span class="note">needs 2+ entries</span>';
+  var mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),r=(mx-mn)||1,n=vals.length,pts=[];
+  vals.forEach(function(x,i){if(x==null)return;pts.push((i/(n-1)*(w-8)+4).toFixed(1)+","+(h-4-((x-mn)/r)*(h-8)).toFixed(1))});
+  var last=pts[pts.length-1].split(",");
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="trend from '+f1(v[0])+' to '+f1(v[v.length-1])+'"><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="'+pts.join(" ")+'"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--accent)"/></svg>';
+}
+
+/* ---------- config ---------- */
+var SB_URL="https://ynqninrnmchnnslklpqj.supabase.co";
+var SB_KEY="sb_publishable_NllDhAHYLurdzuhmTvD8PA_rKj0ITAU";
+var sb=supabase.createClient(SB_URL,SB_KEY);
+var session=null, uidv=null, tab="overview", S=null, ingestToken=null;
+var TOPICS=[
+ ["Infrastructure as code","Terraform module design, state management and testing at scale"],
+ ["Infrastructure as code","Terraform on Azure: azurerm/azapi, ALZ module, policy as code"],
+ ["Cloud","AWS networking: VPC design, Transit Gateway, PrivateLink, DNS"],
+ ["Cloud","Azure landing zones: management groups, subscriptions, hub-spoke, Azure Policy"],
+ ["Cloud","IAM and identity: AWS IAM, Entra ID, workload identity, least privilege"],
+ ["Security","PKI and secrets: Vault, certificate lifecycle, rotation"],
+ ["Security","Hardened images and patching: image pipelines, CIS, compliance evidence"],
+ ["Delivery","CI/CD design: GitLab pipelines, promotion, rollback, supply chain"],
+ ["Delivery","Configuration management: Ansible, idempotence, drift"],
+ ["Operations","Observability: SLIs/SLOs, Mimir, Loki, alert quality"],
+ ["Operations","Incident response and post-incident reviews"],
+ ["Operations","Resilience and DR: RTO/RPO, multi-AZ and multi-region trade-offs"],
+ ["Operations","Cost management (FinOps): tagging, rightsizing, commitments"],
+ ["Senior skills","System design interviews: requirements, trade-offs, failure modes"],
+ ["Senior skills","Writing: design docs, ADRs, RFCs"],
+ ["Senior skills","Influence and leadership: mentoring, prioritisation, stakeholder management"]
+];
+var DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+function fresh(){
+  return {health:[],dives:[],fin:[],mentor:{c:{}},fam:{members:["Me","Partner"],tasks:[],events:[],meals:{}},cfg:{visTarget:6}};
+}
+function setStatus(t){$("#status").textContent=t}
+function nn(v){return v==null?null:Number(v)}
+async function run(p){
+  setStatus("Saving…");
+  try{var r=await p;if(r&&r.error){setStatus("Save failed: "+r.error.message);return null}setStatus("Saved");return r||{}}
+  catch(e){setStatus("Save failed: "+(e.message||e));return null}
+}
+
+/* ---------- load ---------- */
+async function load(){
+  var q=function(t){return sb.from(t).select("*")};
+  var r=await Promise.all([q("health_entries").order("day"),q("dives").order("day"),q("finance_months"),q("mentor_ratings"),q("family_tasks"),q("family_events"),q("family_meals"),q("settings"),q("ingest_tokens")]);
+  for(var i=0;i<r.length;i++)if(r[i].error)throw r[i].error;
+  var s=fresh();
+  s.health=r[0].data.map(function(x){return {d:x.day,w:nn(x.weight),sl:nn(x.sleep),st:nn(x.steps),hr:nn(x.resting_hr),tr:nn(x.training_min),mo:nn(x.mood)}});
+  s.dives=r[1].data.map(function(x){return {id:x.id,d:x.day,site:x.site,vis:nn(x.vis),temp:nn(x.temp),swell:nn(x.swell),wind:nn(x.wind),c:x.fish,n:x.notes}});
+  s.fin=r[2].data.map(function(x){return {m:x.month,inc:nn(x.income),out:nn(x.outgoings),sav:nn(x.saved)}});
+  r[3].data.forEach(function(x){s.mentor.c[x.topic_id]=x.rating});
+  s.fam.tasks=r[4].data.map(function(x){return {id:x.id,t:x.title,who:x.who,due:x.due||"",done:x.done}});
+  s.fam.events=r[5].data.map(function(x){return {id:x.id,t:x.title,d:x.day}});
+  r[6].data.forEach(function(x){s.fam.meals[x.dow]=x.meal});
+  if(r[7].data[0]){s.fam.members=r[7].data[0].members;s.cfg.visTarget=nn(r[7].data[0].vis_target)}
+  ingestToken=r[8].data[0]?r[8].data[0].token:null;
+  S=s;
+}
+async function boot(){
+  uidv=session.user.id;
+  try{setStatus("Loading…");await load();setStatus(session.user.email)}
+  catch(e){S=fresh();setStatus("Load failed: "+(e.message||e)+". Showing empty data; changes will still try to save.")}
+  render();
+}
+async function init(){
+  try{var r=await sb.auth.getSession();session=r.data.session}catch(e){session=null}
+  sb.auth.onAuthStateChange(function(ev,s){session=s;if(ev==="SIGNED_OUT"){S=null;ingestToken=null}});
+  var h=location.hash.slice(1);if(["overview","mentor","health","dive","family"].indexOf(h)>=0)tab=h;
+  if(session)await boot();else render();
+  try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
+}
+
+/* ---------- AI (server function holds the API key) ---------- */
+var STYLE="Answer in plain British English. Be direct and specific, no padding, no motivational filler. Say plainly when the data is too thin to conclude anything. Under 250 words. ";
+async function ask(btn,outSel,prompt){
+  var out=$(outSel);btn.disabled=true;out.textContent="Thinking…";
+  try{
+    var t=(await sb.auth.getSession()).data.session;
+    var res=await fetch(SB_URL+"/functions/v1/ai",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+t.access_token,"apikey":SB_KEY},body:JSON.stringify({prompt:prompt})});
+    var j={};try{j=await res.json()}catch(e){}
+    out.textContent=res.ok?j.text:(j.error||("Request failed ("+res.status+")"));
+  }catch(e){out.textContent="Network error: "+(e.message||e)}
+  btn.disabled=false;
+}
+
+/* ---------- tabs and shell ---------- */
+var TABS=[["overview","Overview"],["mentor","Infra mentor"],["health","Health"],["dive","Spearfishing"],["family","Family"]];
+function renderTabs(){
+  $("#tabs").innerHTML=session?TABS.map(function(t){return '<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+t[1]+'</button>'}).join("")+'<button class="btn ghost sm" data-act="signout" style="margin:8px 0 8px auto;white-space:nowrap">Sign out</button>':"";
+}
+function vLogin(){
+  return '<div class="card" style="max-width:380px;margin:32px auto"><h2>Sign in</h2><form data-form="auth"><label for="a-e">Email</label><input id="a-e" type="email" autocomplete="username" required><label for="a-p" style="margin-top:8px">Password (8+ characters)</label><input id="a-p" type="password" autocomplete="current-password" minlength="8" required><div class="row" style="margin-top:12px"><button class="btn" value="in">Sign in</button><button class="btn ghost" value="up">Create account</button></div></form><p id="a-msg" class="note" style="margin-top:10px"></p></div>';
+}
+function render(){
+  renderTabs();
+  var m=$("#main");
+  if(!session||!S){m.innerHTML=vLogin();return}
+  m.innerHTML=({overview:vOverview,mentor:vMentor,health:vHealth,dive:vDive,family:vFamily})[tab]();
+  if(tab==="dive")updateCond();
+}
+function syncCard(){
+  var url=SB_URL+"/functions/v1/ingest";
+  var h='<div class="card" style="margin-bottom:12px"><h3>Apple Health sync</h3>';
+  if(!ingestToken){
+    h+='<p class="note">Web apps cannot read Apple Health directly. An iPhone Shortcut can post your numbers here every morning. Create your personal sync token to start.</p><button class="btn" data-act="mktoken">Create sync token</button>';
+  }else{
+    h+='<p class="note">In the Shortcuts app, add: Find Health Samples + Calculate Statistics for each metric you want (steps, sleep hours, weight in kg, resting HR), then Get Contents of URL with method POST, request body JSON, and these fields. Then Automation, Time of Day, run the shortcut daily and set it to run immediately.</p><label for="s-u">URL</label><input id="s-u" readonly value="'+esc(url)+'"><label for="s-t" style="margin-top:6px">Token (keep private)</label><input id="s-t" readonly value="'+esc(ingestToken)+'"><p class="note">JSON keys: token, steps, sleep, weight, resting_hr, and optional date (YYYY-MM-DD). Send only the keys you have. Training and mood stay manual.</p><button class="btn ghost sm" data-act="mktoken">Replace token</button>';
+  }
+  return h+'</div>';
+}
+/* ---------- Overview ---------- */
+function readiness(){
+  var c=TOPICS.map(function(t,i){return S.mentor.c[i]||0});
+  return Math.round(avg(c)/5*100);
+}
+function healthSeries(k){return S.health.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(r){return r[k]})}
+function lastN(arr,n){return arr.slice(-n)}
+function vOverview(){
+  var ym=today().slice(0,7), f=S.fin.filter(function(x){return x.m===ym})[0];
+  var rate=f&&f.inc?Math.round(f.sav/f.inc*100):null;
+  var sleep=avg(lastN(healthSeries("sl"),7));
+  var w=healthSeries("w").filter(function(x){return x!=null});
+  var wd=w.length>=2?w[w.length-1]-w[0]:null;
+  var open=S.fam.tasks.filter(function(t){return !t.done}).length;
+  var evs=S.fam.events.filter(function(e){return e.d>=today()}).sort(function(a,b){return a.d<b.d?-1:1});
+  var ld=S.dives.slice().sort(function(a,b){return a.d<b.d?1:-1})[0];
+  var h='<div class="grid">';
+  h+='<div class="card tile"><div class="lbl">Career readiness</div><div class="big">'+readiness()+'%</div><div class="bar"><i style="width:'+readiness()+'%"></i></div><div class="sub">Average self-rating across '+TOPICS.length+' senior-infra topics</div></div>';
+  h+='<div class="card tile"><div class="lbl">Sleep, last 7 entries</div><div class="big">'+(sleep==null?"–":f1(sleep)+" h")+'</div><div class="sub">Weight change over all entries: '+(wd==null?"–":(wd>0?"+":"")+f1(wd)+" kg")+'</div></div>';
+  h+='<div class="card tile"><div class="lbl">Saving rate, '+esc(ym)+'</div><div class="big">'+(rate==null?"–":rate+"%")+'</div><div class="sub">'+(f?gbp(f.sav)+" saved of "+gbp(f.inc)+" income":"No entry for this month")+'</div></div>';
+  h+='<div class="card tile"><div class="lbl">Family</div><div class="big">'+open+' open</div><div class="sub">'+(evs[0]?"Next: "+esc(evs[0].t)+" on "+esc(evs[0].d):"No upcoming events")+'</div></div>';
+  h+='<div class="card tile"><div class="lbl">Last dive</div><div class="big">'+(ld?esc(ld.site||"Unnamed"):"–")+'</div><div class="sub">'+(ld?esc(ld.d)+", "+f1(ld.vis)+" m vis, score "+diveScore(ld).score:"No dives logged")+'</div></div>';
+  h+='</div>';
+  h+='<div class="grid" style="margin-top:12px"><div class="card"><h3>Money</h3><form class="form" data-form="fin"><div><label for="f-m">Month</label><input id="f-m" type="month" value="'+ym+'" required></div><div><label for="f-i">Income £</label><input id="f-i" type="number" step="1" min="0" required></div><div><label for="f-o">Outgoings £</label><input id="f-o" type="number" step="1" min="0" required></div><div><label for="f-s">Saved £</label><input id="f-s" type="number" step="1" min="0" required></div><button class="btn">Save month</button></form>';
+  var rows=S.fin.slice().sort(function(a,b){return a.m<b.m?1:-1}).slice(0,12);
+  h+=rows.length?'<div class="scroll"><table><tr><th>Month</th><th>Income</th><th>Out</th><th>Saved</th><th>Rate</th><th></th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.m)+'</td><td>'+gbp(r.inc)+'</td><td>'+gbp(r.out)+'</td><td>'+gbp(r.sav)+'</td><td>'+(r.inc?Math.round(r.sav/r.inc*100)+"%":"–")+'</td><td><button class="btn ghost sm" data-del="fin" data-id="'+esc(r.m)+'">Remove</button></td></tr>'}).join("")+'</table></div>':'<div class="empty">No months yet. Add your first above.</div>';
+  h+='<p class="note">Entered by hand. Nothing here connects to a bank.</p></div>';
+  h+='<div class="card"><h3>Weekly brief</h3><p class="note">Claude reads everything you have logged and tells you what needs attention.</p><button class="btn" data-ai="brief">Generate brief</button><div class="ai" id="ai-brief"></div></div></div>';
+  return h;
+}
+
+/* ---------- Mentor ---------- */
+function vMentor(){
+  var h='<h2>Infrastructure mentor</h2><div class="grid"><div class="card"><h3>Topic ratings</h3><p class="note">Rate your confidence 0 (never touched) to 5 (could teach it). Be harsh; the mentor uses these to choose what to drill.</p>';
+  var area="";
+  TOPICS.forEach(function(t,i){
+    if(t[0]!==area){area=t[0];h+='<h3 style="margin-top:14px">'+esc(area)+'</h3>'}
+    var c=S.mentor.c[i]||0;
+    h+='<div class="topic"><div>'+esc(t[1].split(":")[0])+'<small>'+esc(t[1].split(":").slice(1).join(":").trim())+'</small></div><select aria-label="Confidence for '+esc(t[1].split(":")[0])+'" data-conf="'+i+'">'+[0,1,2,3,4,5].map(function(n){return '<option'+(n===c?" selected":"")+'>'+n+'</option>'}).join("")+'</select></div>';
+  });
+  h+='</div><div><div class="card"><h3>Readiness '+readiness()+'%</h3><div class="bar"><i style="width:'+readiness()+'%"></i></div>';
+  var weak=TOPICS.map(function(t,i){return {i:i,c:S.mentor.c[i]||0,t:t[1].split(":")[0]}}).sort(function(a,b){return a.c-b.c}).slice(0,3);
+  h+='<p class="note" style="margin-top:10px">Weakest three: '+weak.map(function(w){return esc(w.t)+" ("+w.c+")"}).join("; ")+'</p>';
+  h+='<div class="row"><button class="btn" data-ai="quiz">Quiz me on my weakest topic</button><button class="btn ghost" data-ai="plan">4-week study plan</button></div></div>';
+  h+='<div class="card" style="margin-top:12px"><h3>Ask the mentor</h3><label for="m-q">Question, or paste your answer to the last quiz question</label><textarea id="m-q" rows="4"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-ai="ask">Ask</button></div></div>';
+  h+='<div class="card" style="margin-top:12px"><div class="ai" id="ai-mentor" style="margin-top:0"></div><p class="note">The mentor is Claude with your ratings and role as context. Quiz answers are marked against what Claude knows, not an official syllabus, so check anything surprising in vendor docs.</p></div></div></div>';
+  return h;
+}
+function mentorCtx(){
+  return "Learner: senior DevOps/infrastructure engineer (about 6 years), UK civil service. Strong: Terraform, AWS (EC2, EFS, ALB, Route53, ACM, VPC, Lambda, S3), HashiCorp Vault PKI, GitLab CI/CD, RHEL/Ansible, hardened images. Moving to an Azure platform team that runs on Azure landing zones. Aim: be ready for senior/staff-level infrastructure roles. Self-ratings (0-5): "+TOPICS.map(function(t,i){return t[1].split(":")[0]+"="+(S.mentor.c[i]||0)}).join("; ")+". ";
+}
+
+/* ---------- Health ---------- */
+var HM=[["w","Weight","kg",1],["sl","Sleep","h",1],["st","Steps","",0],["hr","Resting HR","bpm",0],["tr","Training","min",0],["mo","Mood (1-5)","",1]];
+function vHealth(){
+  var sorted=S.health.slice().sort(function(a,b){return a.d<b.d?-1:1});
+  var h='<h2>Health analyst</h2>'+syncCard()+'<div class="card"><h3>Log a day</h3><form class="form" data-form="health"><div><label for="h-d">Date</label><input id="h-d" type="date" value="'+today()+'" required></div>'+
+   HM.map(function(m){return '<div><label for="h-'+m[0]+'">'+m[1]+(m[2]?" ("+m[2]+")":"")+'</label><input id="h-'+m[0]+'" type="number" step="any"></div>'}).join("")+'<button class="btn">Save</button></form><p class="note">Same date overwrites that day. Enter whatever you have; blanks are fine. Nothing syncs from a watch or phone yet, so this is manual.</p></div>';
+  h+='<div class="grid" style="margin-top:12px">';
+  HM.forEach(function(m){
+    var vals=sorted.map(function(r){return r[m[0]]});
+    var rec=avg(lastN(vals,7)), base=avg(vals.slice(-35,-7)), d=(rec!=null&&base!=null)?rec-base:null;
+    h+='<div class="card tile"><div class="lbl">'+m[1]+'</div><div class="big">'+f1(rec,m[3])+' <span class="sub">'+m[2]+'</span></div><div class="sub">7-entry avg'+(d==null?"":" vs prior: "+(d>0?"+":"")+f1(d,m[3]))+'</div>'+spark(lastN(vals,30),220,44)+'</div>';
+  });
+  h+='</div>';
+  var obs=healthFlags(sorted);
+  h+='<div class="card" style="margin-top:12px"><h3>Rule-based flags</h3>'+(obs.length?'<ul>'+obs.map(function(o){return '<li class="'+o[0]+'">'+esc(o[1])+'</li>'}).join("")+'</ul>':'<div class="empty">Nothing flagged. Log at least 5 days to get flags.</div>')+'<div class="row"><button class="btn" data-ai="health">Analyse my trends</button></div><div class="ai" id="ai-health"></div><p class="note">This spots patterns in your own numbers. It is not medical advice; see a GP about anything that worries you.</p></div>';
+  var rows=sorted.slice(-14).reverse();
+  h+='<div class="card scroll" style="margin-top:12px"><h3>Recent entries</h3>'+(rows.length?'<table><tr><th>Date</th>'+HM.map(function(m){return '<th>'+m[1]+'</th>'}).join("")+'<th></th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.d)+'</td>'+HM.map(function(m){return '<td>'+f1(r[m[0]],m[3])+'</td>'}).join("")+'<td><button class="btn ghost sm" data-del="health" data-id="'+esc(r.d)+'">Remove</button></td></tr>'}).join("")+'</table>':'<div class="empty">No entries yet.</div>')+'</div>';
+  return h;
+}
+function healthFlags(s){
+  var o=[];if(s.length<5)return o;
+  var sl=avg(lastN(s.map(function(r){return r.sl}),7));
+  if(sl!=null)o.push(sl<7?["warn","Sleep averages "+f1(sl)+" h over the last 7 entries, under the 7 h adults are generally advised."]:["good","Sleep averages "+f1(sl)+" h, at or above 7 h."]);
+  var w=s.map(function(r){return r.w}).filter(function(x){return x!=null});
+  if(w.length>=6){var a=avg(w.slice(-3)),b=avg(w.slice(0,3));var d=a-b;if(Math.abs(d)>=1.5)o.push(["warn","Weight moved "+(d>0?"+":"")+f1(d)+" kg from your first 3 entries to your last 3."])}
+  var hr=s.map(function(r){return r.hr});var r1=avg(lastN(hr,7)),r0=avg(hr.slice(-28,-7));
+  if(r1!=null&&r0!=null&&r1-r0>=4)o.push(["warn","Resting HR is up "+f1(r1-r0,0)+" bpm on your prior average. Illness, poor sleep or overtraining are the usual causes."]);
+  var tr=avg(lastN(s.map(function(r){return r.tr}),7));
+  if(tr!=null&&tr<20)o.push(["warn","Training averages "+f1(tr,0)+" min per logged day."]);
+  return o;
+}
+
+/* ---------- Spearfishing ---------- */
+function diveScore(x){
+  var t=S.cfg.visTarget||6;
+  var vis=clamp((x.vis||0)/t,0,1)*50;
+  var sw=(1-clamp((x.swell==null?0.5:x.swell)/1.5,0,1))*25;
+  var wi=(1-clamp((x.wind==null?10:x.wind)/20,0,1))*15;
+  var te=clamp(((x.temp==null?10:x.temp)-6)/8,0,1)*10;
+  var score=Math.round(vis+sw+wi+te);
+  return {score:score,label:score>=75?"Go":score>=50?"Marginal":"Stay in",cls:score>=75?"good":score>=50?"warn":"bad"};
+}
+function vDive(){
+  var h='<h2>Spearfishing intelligence</h2><div class="grid"><div class="card"><h3>Conditions check</h3><div class="form"><div><label for="c-v">Visibility (m)</label><input id="c-v" type="number" step="0.5" value="5"></div><div><label for="c-t">Water temp (°C)</label><input id="c-t" type="number" step="0.5" value="10"></div><div><label for="c-s">Swell (m)</label><input id="c-s" type="number" step="0.1" value="0.5"></div><div><label for="c-w">Wind (kn)</label><input id="c-w" type="number" step="1" value="8"></div></div><div id="c-out" style="margin-top:10px"></div><div class="form" style="margin-top:10px"><div><label for="c-tgt">Your vis target (m)</label><input id="c-tgt" type="number" step="0.5" value="'+esc(S.cfg.visTarget)+'"></div></div><p class="note">Score = 50 visibility vs your target, 25 swell, 15 wind, 10 water temp. These weights are my starting guess, not calibrated. Your own log below is what makes it yours. There is no live forecast feed in this page yet: type in what Magicseaweed-style forecasts or your DepthViz model say.</p></div>';
+  h+='<div class="card"><h3>Log a dive</h3><form class="form" data-form="dive"><div><label for="d-d">Date</label><input id="d-d" type="date" value="'+today()+'" required></div><div><label for="d-site">Site</label><input id="d-site" required></div><div><label for="d-v">Vis (m)</label><input id="d-v" type="number" step="0.5" required></div><div><label for="d-t">Temp (°C)</label><input id="d-t" type="number" step="0.5"></div><div><label for="d-s">Swell (m)</label><input id="d-s" type="number" step="0.1"></div><div><label for="d-w">Wind (kn)</label><input id="d-w" type="number"></div><div><label for="d-c">Fish landed</label><input id="d-c" type="number" min="0" value="0"></div><div><label for="d-n">Notes</label><input id="d-n"></div><button class="btn">Log dive</button></form></div></div>';
+  var D=S.dives.slice().sort(function(a,b){return a.d<b.d?1:-1});
+  var sites={};D.forEach(function(x){var k=x.site||"Unnamed";(sites[k]=sites[k]||[]).push(x)});
+  h+='<div class="grid" style="margin-top:12px"><div class="card"><h3>By site</h3>'+(D.length?'<div class="scroll"><table><tr><th>Site</th><th>Dives</th><th>Avg vis</th><th>Best vis</th><th>Fish</th></tr>'+Object.keys(sites).sort(function(a,b){return avg(sites[b].map(function(x){return x.vis}))-avg(sites[a].map(function(x){return x.vis}))}).map(function(k){var r=sites[k];return '<tr><td>'+esc(k)+'</td><td>'+r.length+'</td><td>'+f1(avg(r.map(function(x){return x.vis})))+'</td><td>'+f1(Math.max.apply(null,r.map(function(x){return x.vis||0})))+'</td><td>'+r.reduce(function(s,x){return s+(x.c||0)},0)+'</td></tr>'}).join("")+'</table></div>':'<div class="empty">Log dives to see site stats.</div>');
+  var w=D.filter(function(x){return x.c>0}),n=D.filter(function(x){return !(x.c>0)});
+  if(w.length>=3&&n.length>=3)h+='<p class="note">Average score on dives with fish: '+f1(avg(w.map(function(x){return diveScore(x).score})),0)+', without: '+f1(avg(n.map(function(x){return diveScore(x).score})),0)+'. '+(w.length+n.length)+' dives is still a small sample.</p>';
+  else h+='<p class="note">Needs 3+ dives with and without fish before a score-vs-catch comparison means anything.</p>';
+  h+='<div class="row"><button class="btn" data-ai="dive">Analyse my dive log</button></div><div class="ai" id="ai-dive"></div></div>';
+  h+='<div class="card scroll"><h3>Dive log</h3>'+(D.length?'<table><tr><th>Date</th><th>Site</th><th>Vis</th><th>Swell</th><th>Wind</th><th>Fish</th><th>Score</th><th></th></tr>'+D.slice(0,20).map(function(x){var s=diveScore(x);return '<tr><td>'+esc(x.d)+'</td><td>'+esc(x.site)+'</td><td>'+f1(x.vis)+'</td><td>'+f1(x.swell)+'</td><td>'+f1(x.wind,0)+'</td><td>'+(x.c||0)+'</td><td class="'+s.cls+'">'+s.score+'</td><td><button class="btn ghost sm" data-del="dive" data-id="'+esc(x.id)+'">Remove</button></td></tr>'}).join("")+'</table>':'<div class="empty">No dives logged.</div>')+'</div></div>';
+  return h;
+}
+function updateCond(){
+  var g=function(id){return num($("#"+id).value)};
+  var r=diveScore({vis:g("c-v"),temp:g("c-t"),swell:g("c-s"),wind:g("c-w")});
+  $("#c-out").innerHTML='<span class="big '+r.cls+'" style="font:700 34px var(--font-display)">'+r.score+'</span> <span class="pill '+r.cls+'">'+r.label+'</span>';
+}
+
+/* ---------- Family ---------- */
+function vFamily(){
+  var F=S.fam;
+  var h='<h2>Family operating system</h2><div class="grid"><div class="card"><h3>Tasks</h3><form class="form" data-form="task"><div style="grid-column:span 2"><label for="t-t">Task</label><input id="t-t" required></div><div><label for="t-w">Who</label><select id="t-w">'+F.members.map(function(m){return '<option>'+esc(m)+'</option>'}).join("")+'</select></div><div><label for="t-d">Due</label><input id="t-d" type="date"></div><button class="btn">Add</button></form>';
+  var T=F.tasks.slice().sort(function(a,b){return (a.done-b.done)||((a.due||"9")<(b.due||"9")?-1:1)});
+  h+=T.length?T.map(function(t){var od=!t.done&&t.due&&t.due<today();return '<div class="task'+(t.done?" done":"")+'"><input type="checkbox" aria-label="Done" data-tdone="'+esc(t.id)+'"'+(t.done?" checked":"")+'><span style="flex:1">'+esc(t.t)+'</span><small class="note">'+esc(t.who)+(t.due?" · "+esc(t.due):"")+'</small>'+(od?'<span class="pill bad">overdue</span>':"")+'<button class="btn ghost sm" data-del="task" data-id="'+esc(t.id)+'">×</button></div>'}).join(""):'<div class="empty">No tasks.</div>';
+  h+='</div><div class="card"><h3>Events</h3><form class="form" data-form="event"><div style="grid-column:span 2"><label for="e-t">Event</label><input id="e-t" required></div><div><label for="e-d">Date</label><input id="e-d" type="date" required></div><button class="btn">Add</button></form>';
+  var E=F.events.slice().sort(function(a,b){return a.d<b.d?-1:1}).filter(function(e){return e.d>=today()});
+  h+=E.length?E.map(function(e){return '<div class="task"><span style="flex:1">'+esc(e.t)+'</span><small class="note">'+esc(e.d)+'</small><button class="btn ghost sm" data-del="event" data-id="'+esc(e.id)+'">×</button></div>'}).join(""):'<div class="empty">No upcoming events.</div>';
+  h+='</div></div><div class="grid" style="margin-top:12px"><div class="card"><h3>Meal plan</h3>'+DAYS.map(function(d){return '<div class="row" style="margin-bottom:6px"><label for="ml-'+d+'" style="width:34px;margin:0">'+d+'</label><input id="ml-'+d+'" data-meal="'+d+'" value="'+esc(F.meals[d]||"")+'" style="flex:1"></div>'}).join("")+'</div>';
+  h+='<div class="card"><h3>People</h3><label for="mem">Household members, comma separated</label><input id="mem" value="'+esc(F.members.join(", "))+'"><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="members">Update</button></div><h3 style="margin-top:16px">Plan my week</h3><p class="note">Claude reads tasks, events and meals, spots clashes and gaps, and proposes who does what.</p><button class="btn" data-ai="family">Plan the week</button><div class="ai" id="ai-family"></div></div></div>';
+  return h;
+}
+
+/* ---------- prompts ---------- */
+function promptFor(kind){
+  var D=JSON.stringify;
+  if(kind==="brief")return STYLE+"You are a personal chief of staff. Today is "+today()+". Give a weekly brief with: 1) the one thing most needing attention, 2) a short line per area (career, health, money, family, spearfishing) saying what the data shows or that there is no data. Do not invent numbers. DATA: "+D({readiness:readiness(),mentorRatings:S.mentor.c,health:lastN(S.health.slice().sort(function(a,b){return a.d<b.d?-1:1}),14),finance:S.fin.slice(-6),family:S.fam,dives:S.dives.slice(-8)});
+  if(kind==="quiz"){var w=TOPICS.map(function(t,i){return {t:t[1],c:S.mentor.c[i]||0}}).sort(function(a,b){return a.c-b.c})[0];return STYLE.replace("Under 250 words. ","")+mentorCtx()+"Ask ONE hard senior-level interview question on this topic: "+w.t+". Make it scenario-based with trade-offs, not trivia. Ask the question only. Do not give the answer. Tell them to paste their answer into the box and press Ask to get it marked."}
+  if(kind==="plan")return STYLE+mentorCtx()+"Write a 4-week study plan, about 5 hours a week, focused on the lowest-rated topics and the Azure landing zone move. Each week: topics, one hands-on lab, one writing task. Prefer official documentation and labs they can run in a sandbox subscription.";
+  if(kind==="ask"){var q=$("#m-q").value.trim();if(!q)return null;return STYLE+mentorCtx()+"Act as a demanding senior engineer mentoring them. If the text below is an answer to an interview question, mark it out of 10, say what a strong answer includes that this missed, and say anything wrong. If it is a question, answer it practically, and flag where you are not certain. TEXT: "+q}
+  if(kind==="health")return STYLE+"You analyse personal health tracking data. Not a doctor; do not diagnose. Find real trends and relationships (e.g. sleep vs resting HR vs training vs mood), name the strongest one, and give 2 practical changes. Flag anything that warrants seeing a GP. If fewer than ~10 entries, say the data is too thin. DATA: "+D(S.health.slice().sort(function(a,b){return a.d<b.d?-1:1}).slice(-60))+" Keys: w=weight kg, sl=sleep h, st=steps, hr=resting HR, tr=training min, mo=mood 1-5.";
+  if(kind==="dive")return STYLE+"You analyse a spearfisher's dive log (UK waters, vis in metres, swell in metres, wind in knots). Find which sites and conditions give the best visibility and catch, what threshold of swell or wind kills visibility, and what to log next to improve forecasting. Warn about small samples. DATA: "+D(S.dives.slice(-60));
+  if(kind==="family")return STYLE+"Today is "+today()+". Plan the next 7 days for this household. Flag overdue tasks, event clashes, days with no meal planned, and unbalanced workload between members. Propose a day-by-day plan. DATA: "+D(S.fam);
+  return null;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async function(e){
+  var t=e.target.closest("button,[data-tab]");if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;location.hash=tab;render();return}
+  if(t.dataset.act==="signout"){await sb.auth.signOut();session=null;S=null;ingestToken=null;setStatus("");render();return}
+  if(!S)return;
+  if(t.dataset.act==="mktoken"){
+    var tok=crypto.randomUUID().replace(/-/g,"")+crypto.randomUUID().replace(/-/g,"");
+    var ok=await run(sb.from("ingest_tokens").upsert({user_id:uidv,token:tok},{onConflict:"user_id"}));
+    if(ok){ingestToken=tok;render()}return;
+  }
+  if(t.dataset.ai){
+    var p=promptFor(t.dataset.ai);var map={brief:"#ai-brief",quiz:"#ai-mentor",plan:"#ai-mentor",ask:"#ai-mentor",health:"#ai-health",dive:"#ai-dive",family:"#ai-family"};
+    if(!p){var o=$(map[t.dataset.ai]);if(o)o.textContent="Type something first.";return}
+    ask(t,map[t.dataset.ai],p);return;
+  }
+  if(t.dataset.del){
+    var k=t.dataset.del,id=t.dataset.id,table,col;
+    if(k==="fin"){table="finance_months";col="month"}
+    if(k==="health"){table="health_entries";col="day"}
+    if(k==="dive"){table="dives";col="id"}
+    if(k==="task"){table="family_tasks";col="id"}
+    if(k==="event"){table="family_events";col="id"}
+    var ok2=await run(sb.from(table).delete().eq(col,id));
+    if(!ok2)return;
+    if(k==="fin")S.fin=S.fin.filter(function(x){return x.m!==id});
+    if(k==="health")S.health=S.health.filter(function(x){return x.d!==id});
+    if(k==="dive")S.dives=S.dives.filter(function(x){return x.id!==id});
+    if(k==="task")S.fam.tasks=S.fam.tasks.filter(function(x){return x.id!==id});
+    if(k==="event")S.fam.events=S.fam.events.filter(function(x){return x.id!==id});
+    render();return;
+  }
+  if(t.dataset.act==="members"){
+    var m=$("#mem").value.split(",").map(function(x){return x.trim()}).filter(Boolean);
+    if(m.length&&await run(sb.from("settings").upsert({user_id:uidv,members:m},{onConflict:"user_id"}))){S.fam.members=m;render()}
+  }
+});
+document.addEventListener("change",async function(e){
+  var t=e.target;if(!S)return;
+  if(t.dataset.conf!=null){
+    var i=parseInt(t.dataset.conf,10),v=parseInt(t.value,10);
+    if(await run(sb.from("mentor_ratings").upsert({user_id:uidv,topic_id:i,rating:v},{onConflict:"user_id,topic_id"}))){S.mentor.c[i]=v;render()}return;
+  }
+  if(t.dataset.tdone){
+    var id=t.dataset.tdone,d=t.checked;
+    if(await run(sb.from("family_tasks").update({done:d}).eq("id",id))){S.fam.tasks.forEach(function(x){if(x.id===id)x.done=d});render()}return;
+  }
+  if(t.dataset.meal){
+    var dow=t.dataset.meal;
+    if(await run(sb.from("family_meals").upsert({user_id:uidv,dow:dow,meal:t.value},{onConflict:"user_id,dow"})))S.fam.meals[dow]=t.value;return;
+  }
+  if(t.id==="c-tgt"){var vt=num(t.value);if(vt>0&&await run(sb.from("settings").upsert({user_id:uidv,vis_target:vt},{onConflict:"user_id"}))){S.cfg.visTarget=vt;updateCond()}}
+});
+document.addEventListener("input",function(e){if(/^c-[vtsw]$/.test(e.target.id))updateCond()});
+document.addEventListener("submit",async function(e){
+  e.preventDefault();var f=e.target.dataset.form,g=function(id){return $("#"+id).value};
+  if(f==="auth"){
+    var mode=e.submitter&&e.submitter.value,msg=$("#a-msg");msg.textContent="Working…";
+    var cred={email:g("a-e").trim(),password:g("a-p")};
+    try{
+      var r=mode==="up"?await sb.auth.signUp(cred):await sb.auth.signInWithPassword(cred);
+      if(r.error){msg.textContent=r.error.message;return}
+      if(r.data.session){session=r.data.session;await boot()}
+      else msg.textContent="Account created. Check your email to confirm, then sign in. If no email arrives, email confirmation is still switched on in Supabase.";
+    }catch(err){msg.textContent="Network error: "+(err.message||err)}
+    return;
+  }
+  if(!S)return;
+  if(f==="fin"){
+    var r1={m:g("f-m"),inc:num(g("f-i"))||0,out:num(g("f-o"))||0,sav:num(g("f-s"))||0};
+    if(!await run(sb.from("finance_months").upsert({user_id:uidv,month:r1.m,income:r1.inc,outgoings:r1.out,saved:r1.sav},{onConflict:"user_id,month"})))return;
+    S.fin=S.fin.filter(function(x){return x.m!==r1.m});S.fin.push(r1);
+  }
+  if(f==="health"){
+    var day=g("h-d"),cols={w:"weight",sl:"sleep",st:"steps",hr:"resting_hr",tr:"training_min",mo:"mood"},pl={user_id:uidv,day:day},vals={};
+    HM.forEach(function(m){var v=num(g("h-"+m[0]));if(v!=null){pl[cols[m[0]]]=v;vals[m[0]]=v}});
+    if(!await run(sb.from("health_entries").upsert(pl,{onConflict:"user_id,day"})))return;
+    var row=S.health.filter(function(x){return x.d===day})[0];
+    if(!row){row={d:day,w:null,sl:null,st:null,hr:null,tr:null,mo:null};S.health.push(row)}
+    for(var k in vals)row[k]=vals[k];
+  }
+  if(f==="dive"){
+    var nd={user_id:uidv,day:g("d-d"),site:g("d-site").trim(),vis:num(g("d-v"))||0,temp:num(g("d-t")),swell:num(g("d-s")),wind:num(g("d-w")),fish:parseInt(g("d-c"),10)||0,notes:g("d-n")};
+    var rr=await run(sb.from("dives").insert(nd).select().single());
+    if(!rr||!rr.data)return;
+    S.dives.push({id:rr.data.id,d:nd.day,site:nd.site,vis:nd.vis,temp:nd.temp,swell:nd.swell,wind:nd.wind,c:nd.fish,n:nd.notes});
+  }
+  if(f==="task"){
+    var nt={user_id:uidv,title:g("t-t").trim(),who:g("t-w"),due:g("t-d")||null,done:false};
+    var r3=await run(sb.from("family_tasks").insert(nt).select().single());
+    if(!r3||!r3.data)return;
+    S.fam.tasks.push({id:r3.data.id,t:nt.title,who:nt.who,due:nt.due||"",done:false});
+  }
+  if(f==="event"){
+    var ne={user_id:uidv,title:g("e-t").trim(),day:g("e-d")};
+    var r4=await run(sb.from("family_events").insert(ne).select().single());
+    if(!r4||!r4.data)return;
+    S.fam.events.push({id:r4.data.id,t:ne.title,d:ne.day});
+  }
+  render();
+});
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(TABS.some(function(t){return t[0]===h})&&h!==tab){tab=h;render()}});
+init();
+})();
+</script>
+</body>
+</html>
