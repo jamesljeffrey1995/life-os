@@ -13,68 +13,177 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Layout: sticky tab bar, single-column content that goes 2-3 columns on wide screens */
 :root{
-  --bg:#f3f5f4; --surface:#ffffff; --ink:#14201d; --muted:#5d6b67; --line:#dbe2df;
-  --accent:#0f6b5c; --accent-ink:#ffffff; --good:#1f8a4c; --warn:#b7791f; --bad:#b83a3a;
+  --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef3f1; --ink:#14201d; --muted:#556560; --line:#dde4e1;
+  --accent:#0f6b5c; --accent-ink:#ffffff; --accent-soft:#e0f0ec; --good:#1f7a45; --warn:#935d00; --bad:#b03030;
+  --shadow:0 1px 2px rgba(16,32,28,.06),0 4px 16px rgba(16,32,28,.04);
   --font-display:'Bricolage Grotesque',system-ui,sans-serif; --font-body:'IBM Plex Sans',system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e1514; --surface:#162120; --ink:#e6efec; --muted:#93a39e; --line:#273532;
-  --accent:#4fc3ad; --accent-ink:#06201b; --good:#4cc380; --warn:#e0a94a; --bad:#ec7878; color-scheme:dark;}}
+  --bg:#0c1211; --surface:#142120; --surface2:#1b2b29; --ink:#e8f1ee; --muted:#9aaba6; --line:#27363a;
+  --accent:#4fc3ad; --accent-ink:#06201b; --accent-soft:#17352f; --good:#4cc380; --warn:#e0a94a; --bad:#ef8080; --shadow:none; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0e1514; --surface:#162120; --ink:#e6efec; --muted:#93a39e; --line:#273532;
-  --accent:#4fc3ad; --accent-ink:#06201b; --good:#4cc380; --warn:#e0a94a; --bad:#ec7878; color-scheme:dark;}
+  --bg:#0c1211; --surface:#142120; --surface2:#1b2b29; --ink:#e8f1ee; --muted:#9aaba6; --line:#27363a;
+  --accent:#4fc3ad; --accent-ink:#06201b; --accent-soft:#17352f; --good:#4cc380; --warn:#e0a94a; --bad:#ef8080; --shadow:none; color-scheme:dark;}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body)}
-h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
-h2{font-size:22px;margin-bottom:12px} h3{font-size:16px;margin-bottom:8px}
-header{padding:calc(16px + env(safe-area-inset-top)) 16px 0;max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-header h1{font-size:26px}
-header small{color:var(--muted)}
-nav{position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line);margin-top:12px}
-nav div{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
-nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;color:var(--muted);font:600 14px var(--font-body);cursor:pointer;white-space:nowrap}
-nav button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
-main{max-width:1100px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
-.tile .big{font:700 28px var(--font-display);font-variant-numeric:tabular-nums}
-.tile .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.tile .sub{color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-body);-webkit-text-size-adjust:100%}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:28px;line-height:1.15} h3{font-size:18px;margin-bottom:12px} h4{font-size:15px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+
+/* header + nav */
+.top{padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:22px}
+.logo{width:32px;height:32px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 17px var(--font-display)}
+.who{display:flex;align-items:center;gap:12px;min-width:0}
+.who .email{color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+#tabs{display:flex;gap:4px}
+#tabs button{display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;color:var(--muted);font:600 15px var(--font-body);cursor:pointer;white-space:nowrap}
+#tabs button:hover{color:var(--ink)}
+#tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.ic{width:20px;height:20px;flex:none}
+main{max-width:980px;margin:0 auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:16px;align-content:start}
+main>*{min-width:0}
+@media (max-width:759px){
+  .who .email{display:none}
+  #nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
+  #tabs{padding:0;gap:0;max-width:none}
+  #tabs button{flex:1;flex-direction:column;gap:3px;padding:9px 2px 8px;font-size:12px;border-bottom:0;min-height:58px;justify-content:center}
+  #tabs button[aria-selected="true"]{color:var(--accent)}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+
+/* page + cards */
+.page-head p{margin:4px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.cols2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.split{display:grid;gap:16px;align-items:start}
+@media (min-width:900px){.split{grid-template-columns:1.35fr 1fr}.split .aside{order:2;position:sticky;top:64px}}
+.aside{display:grid;gap:16px}
+.stack-sm{display:grid;gap:8px;margin-top:14px}
+
+/* tiles */
+.tile{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+button.tile:hover{border-color:var(--accent)}
+.tile span{display:block}
+.tile .lbl,.lbl{color:var(--muted);font-size:13px;font-weight:500}
+.tile .big,.big{font:700 32px/1.15 var(--font-display);font-variant-numeric:tabular-nums;margin:4px 0}
+.tile .big.none{font:500 17px var(--font-body);color:var(--muted)}
+.tile .sub,.sub{color:var(--muted);font-size:14px}
+.tile svg{max-width:100%;margin-top:8px}
 .good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
-label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
-input,select,textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit;min-width:0}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.form{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:end}
-.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:8px 14px;font:600 14px var(--font-body);cursor:pointer}
-.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
-.btn.sm{padding:3px 8px;font-size:12px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:var(--muted);font-weight:500;font-size:12px}
-.scroll{overflow-x:auto}
-.ai{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:10px;margin-top:10px;font-size:14px}
-.ai:empty{display:none}
+
+/* attention list */
+.todo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--surface2);border:0;border-radius:10px;padding:12px 14px;margin-top:8px;color:var(--ink);font:500 15px var(--font-body);cursor:pointer;min-height:46px}
+.todo:hover{background:var(--accent-soft)}
+.todo .chev{color:var(--accent)}
+
+/* forms */
+label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:4px}
+label span{font-weight:400;opacity:.8}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input,select,textarea{width:100%;min-height:46px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;min-width:0}
+textarea{min-height:110px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.7}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+.f-wide{grid-column:1/-1}
+@media (min-width:760px){.fields{grid-template-columns:repeat(4,minmax(0,1fr))}.fields .f-2{grid-column:span 2}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:10px;padding:10px 18px;min-height:46px;font:600 15px var(--font-body);cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--surface2);filter:none}
+.btn.sm{padding:4px 12px;min-height:36px;font-size:14px}
+.btn.block{width:100%}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid currentColor}
-.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
-.topic{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.topic small{color:var(--muted);display:block}
-.task{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.task input[type=checkbox]{width:auto}
+
+/* segmented chips (ratings, mood) */
+.seg{display:flex;gap:6px}
+.seg button,.chip span{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font:600 16px var(--font-body);cursor:pointer;width:100%}
+.seg button:hover,.chip span:hover{border-color:var(--accent)}
+.seg button[aria-pressed="true"],.chip input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip{flex:1;position:relative;margin:0;display:block}
+.chip input{position:absolute;opacity:0;inset:0;min-height:0;width:100%;height:100%;cursor:pointer}
+.chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+
+/* mentor */
+.grp{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.grp:first-of-type{margin-top:12px}
+.topic{padding:12px 0;border-bottom:1px solid var(--line)}
+.topic:last-child{border-bottom:0}
+.topic b{font-weight:600;display:block;margin-bottom:2px}
+.topic small{color:var(--muted);display:block;font-size:13px;margin-bottom:8px}
+.bar{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+
+/* collapsible sections */
+details.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;color:var(--accent);font:600 15px var(--font-body)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"+";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);font-weight:700}
+details.fold[open]>summary::before{content:"\2212"}
+details.fold[open]>summary{margin-bottom:8px}
+details.card.fold>summary{color:var(--ink);font:600 18px var(--font-display);margin:0}
+details.card.fold[open]>summary{margin-bottom:12px}
+.tag{font:500 12px var(--font-body);color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.steps{margin:0 0 14px;padding-left:20px;color:var(--muted);font-size:14px}
+.steps li{margin-bottom:6px}
+.steps b{color:var(--ink);font-weight:600}
+.copy{display:flex;gap:8px;margin-bottom:12px}
+
+/* tables + lists */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;margin-bottom:8px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:13px}
+.scroll{overflow-x:auto}
+.ai{white-space:pre-wrap;background:var(--surface2);border-radius:10px;padding:14px;margin-top:14px;font-size:15px;line-height:1.6}
+.ai:empty{display:none}
+.pill{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.note{color:var(--muted);font-size:14px;margin:8px 0}
+.empty{color:var(--muted);padding:6px 0 10px}
+.card>p:first-of-type.note{margin-top:0}
+.task{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-height:52px}
+.task input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--accent)}
 .task.done span{text-decoration:line-through;color:var(--muted)}
-.note{color:var(--muted);font-size:13px}
+.task .note{margin:0;font-size:13px}
+.qa-row{display:flex;gap:8px}
+.qa-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 14px}
+.meal{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.meal label{width:40px;margin:0;font-weight:600;color:var(--muted)}
+.meal.today label{color:var(--accent)}
+.meal.today input{border-color:var(--accent)}
+.score{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.score-n{font:700 52px/1 var(--font-display)}
+.login{max-width:400px;width:100%;margin:24px auto;justify-self:center}
+.login h2{margin:16px 0 4px}
+.login label{margin-top:12px}
 svg text{fill:var(--muted);font:11px var(--font-body)}
-.empty{color:var(--muted);padding:8px 0}
-#status{font-size:12px;color:var(--muted)}
-@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+
+/* toast */
+#status{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;z-index:30;max-width:calc(100% - 32px);text-align:center}
+#status.show{opacity:1;transform:translate(-50%,0)}
+#status.err{background:var(--bad);color:#fff}
+@media (max-width:759px){#status{bottom:calc(78px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}#status{transition:opacity .2s,transform .2s}}
+div.tile{cursor:default}
+.tile svg{width:100%;height:auto}
+.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metrics .tile .big{font-size:26px}
+@media (min-width:760px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header><h1>Life OS</h1><small id="status">Loading…</small></header>
-<nav><div role="tablist" id="tabs"></div></nav>
+<header class="top"><div class="wrap"><div class="brand"><span class="logo">L</span><h1>Life OS</h1></div><div class="who" id="who"></div></div></header>
+<nav id="nav" hidden><div role="tablist" id="tabs" class="wrap"></div></nav>
 <main id="main"></main>
+<div id="status" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
 <script>
@@ -83,7 +192,7 @@ svg text{fill:var(--muted);font:11px var(--font-body)}
 /* ---------- helpers ---------- */
 var $=function(s,r){return (r||document).querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function today(){return new Date().toISOString().slice(0,10)}
+function today(){var d=new Date(),p=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
 function uid(){return Math.random().toString(36).slice(2,9)}
 function num(v){var n=parseFloat(v);return isFinite(n)?n:null}
 function avg(a){a=a.filter(function(x){return x!=null});return a.length?a.reduce(function(s,x){return s+x},0)/a.length:null}
@@ -127,7 +236,13 @@ var DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 function fresh(){
   return {health:[],dives:[],fin:[],mentor:{c:{}},fam:{members:["Me","Partner"],tasks:[],events:[],meals:{}},cfg:{visTarget:6}};
 }
-function setStatus(t){$("#status").textContent=t}
+var stT;
+function setStatus(t){
+  var el=$("#status");clearTimeout(stT);
+  if(!t||(session&&t===session.user.email)){el.className="";el.textContent="";return}
+  el.textContent=t;el.className="show"+(/fail|error/i.test(t)?" err":"");
+  if(t==="Saved")stT=setTimeout(function(){el.className=""},1600);
+}
 function nn(v){return v==null?null:Number(v)}
 async function run(p){
   setStatus("Saving…");
@@ -180,12 +295,25 @@ async function ask(btn,outSel,prompt){
 }
 
 /* ---------- tabs and shell ---------- */
-var TABS=[["overview","Overview"],["mentor","Infra mentor"],["health","Health"],["dive","Spearfishing"],["family","Family"]];
+var TABS=[["overview","Home"],["mentor","Mentor"],["health","Health"],["dive","Diving"],["family","Family"]];
+var ICON={
+ overview:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ mentor:'<path d="M5 4h13a1 1 0 0 1 1 1v14H6a1 1 0 0 0-1 1z"/><path d="M5 20a1 1 0 0 1 1-1h13"/>',
+ health:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>',
+ dive:'<path d="M2 7c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M2 13c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M2 19c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/>',
+ family:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="18" cy="9" r="2.5"/><path d="M18 14c2.5 0 4 1.8 4 4.5"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>'
+};
+function ic(n,c){return '<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICON[n]+'</svg>'}
+function head(t,sub){return '<div class="page-head"><h2>'+t+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
+function tile(attr,label,big,sub,extra){return '<button class="card tile" '+attr+'><span class="lbl">'+label+'</span><span class="big'+(big==null?' none':'')+'">'+(big==null?'No data yet':big)+'</span>'+(extra||'')+'<span class="sub">'+sub+'</span></button>'}
 function renderTabs(){
-  $("#tabs").innerHTML=session?TABS.map(function(t){return '<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+t[1]+'</button>'}).join("")+'<button class="btn ghost sm" data-act="signout" style="margin:8px 0 8px auto;white-space:nowrap">Sign out</button>':"";
+  $("#nav").hidden=!session;
+  $("#tabs").innerHTML=session?TABS.map(function(t){return '<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(t[0]===tab)+'">'+ic(t[0])+'<span>'+t[1]+'</span></button>'}).join(""):"";
+  $("#who").innerHTML=session?'<span class="email">'+esc(session.user.email)+'</span><button class="btn ghost sm" data-act="signout">Sign out</button>':"";
 }
 function vLogin(){
-  return '<div class="card" style="max-width:380px;margin:32px auto"><h2>Sign in</h2><form data-form="auth"><label for="a-e">Email</label><input id="a-e" type="email" autocomplete="username" required><label for="a-p" style="margin-top:8px">Password (8+ characters)</label><input id="a-p" type="password" autocomplete="current-password" minlength="8" required><div class="row" style="margin-top:12px"><button class="btn" value="in">Sign in</button><button class="btn ghost" value="up">Create account</button></div></form><p id="a-msg" class="note" style="margin-top:10px"></p></div>';
+  return '<div class="card login"><div class="logo">L</div><h2>Welcome back</h2><p class="note">Sign in to your Life OS.</p><form data-form="auth"><label for="a-e">Email</label><input id="a-e" type="email" autocomplete="username" required><label for="a-p">Password (8+ characters)</label><input id="a-p" type="password" autocomplete="current-password" minlength="8" required><div class="stack-sm"><button class="btn block" value="in">Sign in</button><button class="btn ghost block" value="up">Create account</button></div></form><p id="a-msg" class="note"></p></div>';
 }
 function render(){
   renderTabs();
@@ -196,13 +324,16 @@ function render(){
 }
 function syncCard(){
   var url=SB_URL+"/functions/v1/ingest";
-  var h='<div class="card" style="margin-bottom:12px"><h3>Apple Health sync</h3>';
+  var h='<details class="card fold" id="sync"><summary>Apple Health sync <span class="tag">optional</span></summary>';
   if(!ingestToken){
     h+='<p class="note">Web apps cannot read Apple Health directly. An iPhone Shortcut can post your numbers here every morning. Create your personal sync token to start.</p><button class="btn" data-act="mktoken">Create sync token</button>';
   }else{
-    h+='<p class="note">In the Shortcuts app, add: Find Health Samples + Calculate Statistics for each metric you want (steps, sleep hours, weight in kg, resting HR), then Get Contents of URL with method POST, request body JSON, and these fields. Then Automation, Time of Day, run the shortcut daily and set it to run immediately.</p><label for="s-u">URL</label><input id="s-u" readonly value="'+esc(url)+'"><label for="s-t" style="margin-top:6px">Token (keep private)</label><input id="s-t" readonly value="'+esc(ingestToken)+'"><p class="note">JSON keys: token, steps, sleep, weight, resting_hr, and optional date (YYYY-MM-DD). Send only the keys you have. Training and mood stay manual.</p><button class="btn ghost sm" data-act="mktoken">Replace token</button>';
+    h+='<ol class="steps"><li>In the Shortcuts app, make a new shortcut.</li><li>Add <b>Find Health Samples</b> then <b>Calculate Statistics</b> for each metric you want (steps, sleep hours, weight in kg, resting HR).</li><li>Add <b>Get Contents of URL</b>: method POST, request body JSON, with the fields listed below.</li><li>Under Automation, choose Time of Day, run it daily and set it to run immediately.</li></ol>'+
+     '<label for="s-u">URL</label><div class="copy"><input id="s-u" readonly value="'+esc(url)+'"><button class="btn ghost sm" type="button" data-copy="s-u">Copy</button></div>'+
+     '<label for="s-t">Token (keep private)</label><div class="copy"><input id="s-t" type="password" readonly value="'+esc(ingestToken)+'"><button class="btn ghost sm" type="button" data-copy="s-t">Copy</button></div>'+
+     '<p class="note">JSON keys: token, steps, sleep, weight, resting_hr, and optional date (YYYY-MM-DD). Send only the keys you have. Training and mood stay manual.</p><button class="btn ghost sm" data-act="mktoken">Replace token</button>';
   }
-  return h+'</div>';
+  return h+'</details>';
 }
 /* ---------- Overview ---------- */
 function readiness(){
@@ -211,46 +342,66 @@ function readiness(){
 }
 function healthSeries(k){return S.health.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(r){return r[k]})}
 function lastN(arr,n){return arr.slice(-n)}
+function attention(){
+  var a=[],td=today(),ym=td.slice(0,7);
+  if(!S.health.some(function(r){return r.d===td}))a.push(["health","Log today: sleep, weight, training"]);
+  var od=S.fam.tasks.filter(function(t){return !t.done&&t.due&&t.due<td}).length;
+  if(od)a.push(["family",od+" overdue task"+(od>1?"s":"")]);
+  if(!Object.keys(S.mentor.c).length)a.push(["mentor","Rate your confidence on the "+TOPICS.length+" mentor topics"]);
+  if(!S.fin.some(function(x){return x.m===ym}))a.push(["money","Add this month's money figures"]);
+  return a;
+}
 function vOverview(){
-  var ym=today().slice(0,7), f=S.fin.filter(function(x){return x.m===ym})[0];
+  var td=today(), ym=td.slice(0,7), f=S.fin.filter(function(x){return x.m===ym})[0];
   var rate=f&&f.inc?Math.round(f.sav/f.inc*100):null;
   var sleep=avg(lastN(healthSeries("sl"),7));
   var w=healthSeries("w").filter(function(x){return x!=null});
   var wd=w.length>=2?w[w.length-1]-w[0]:null;
   var open=S.fam.tasks.filter(function(t){return !t.done}).length;
-  var evs=S.fam.events.filter(function(e){return e.d>=today()}).sort(function(a,b){return a.d<b.d?-1:1});
+  var evs=S.fam.events.filter(function(e){return e.d>=td}).sort(function(a,b){return a.d<b.d?-1:1});
   var ld=S.dives.slice().sort(function(a,b){return a.d<b.d?1:-1})[0];
-  var h='<div class="grid">';
-  h+='<div class="card tile"><div class="lbl">Career readiness</div><div class="big">'+readiness()+'%</div><div class="bar"><i style="width:'+readiness()+'%"></i></div><div class="sub">Average self-rating across '+TOPICS.length+' senior-infra topics</div></div>';
-  h+='<div class="card tile"><div class="lbl">Sleep, last 7 entries</div><div class="big">'+(sleep==null?"–":f1(sleep)+" h")+'</div><div class="sub">Weight change over all entries: '+(wd==null?"–":(wd>0?"+":"")+f1(wd)+" kg")+'</div></div>';
-  h+='<div class="card tile"><div class="lbl">Saving rate, '+esc(ym)+'</div><div class="big">'+(rate==null?"–":rate+"%")+'</div><div class="sub">'+(f?gbp(f.sav)+" saved of "+gbp(f.inc)+" income":"No entry for this month")+'</div></div>';
-  h+='<div class="card tile"><div class="lbl">Family</div><div class="big">'+open+' open</div><div class="sub">'+(evs[0]?"Next: "+esc(evs[0].t)+" on "+esc(evs[0].d):"No upcoming events")+'</div></div>';
-  h+='<div class="card tile"><div class="lbl">Last dive</div><div class="big">'+(ld?esc(ld.site||"Unnamed"):"–")+'</div><div class="sub">'+(ld?esc(ld.d)+", "+f1(ld.vis)+" m vis, score "+diveScore(ld).score:"No dives logged")+'</div></div>';
+  var hr=new Date().getHours(), greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+  var rated=Object.keys(S.mentor.c).length, rd=readiness();
+  var h=head(greet,new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}));
+  var at=attention();
+  h+='<section class="card"><h3>'+(at.length?"Needs you today":"All caught up")+'</h3>'+(at.length?at.map(function(a){return '<button class="todo" '+(a[0]==="money"?'data-act="openmoney"':'data-tab="'+a[0]+'"')+'><span>'+esc(a[1])+'</span>'+ic("chev","chev")+'</button>'}).join(""):'<p class="note" style="margin:0">Today is logged and nothing is overdue.</p>')+'</section>';
+  h+='<div class="grid">';
+  h+=tile('data-tab="mentor"',"Career readiness",rated?rd+"%":null,rated?"Average across "+TOPICS.length+" topics":"Rate the topics to start",rated?'<span class="bar"><i style="width:'+rd+'%"></i></span>':"");
+  h+=tile('data-tab="health"',"Sleep, last 7 entries",sleep==null?null:f1(sleep)+" h",sleep==null?"Log a day to start":(wd==null?"Weight: need 2+ entries":"Weight "+(wd>0?"+":"")+f1(wd)+" kg overall"));
+  h+=tile('data-act="openmoney"',"Saving rate, "+esc(ym),rate==null?null:rate+"%",f?gbp(f.sav)+" saved of "+gbp(f.inc):"Add this month's figures");
+  h+=tile('data-tab="family"',"Family",open+" open",evs[0]?"Next: "+esc(evs[0].t)+" on "+esc(evs[0].d):"No upcoming events");
+  h+=tile('data-tab="dive"',"Last dive",ld?esc(ld.site||"Unnamed"):null,ld?esc(ld.d)+", "+f1(ld.vis)+" m vis, score "+diveScore(ld).score:"No dives logged yet");
   h+='</div>';
-  h+='<div class="grid" style="margin-top:12px"><div class="card"><h3>Money</h3><form class="form" data-form="fin"><div><label for="f-m">Month</label><input id="f-m" type="month" value="'+ym+'" required></div><div><label for="f-i">Income £</label><input id="f-i" type="number" step="1" min="0" required></div><div><label for="f-o">Outgoings £</label><input id="f-o" type="number" step="1" min="0" required></div><div><label for="f-s">Saved £</label><input id="f-s" type="number" step="1" min="0" required></div><button class="btn">Save month</button></form>';
   var rows=S.fin.slice().sort(function(a,b){return a.m<b.m?1:-1}).slice(0,12);
-  h+=rows.length?'<div class="scroll"><table><tr><th>Month</th><th>Income</th><th>Out</th><th>Saved</th><th>Rate</th><th></th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.m)+'</td><td>'+gbp(r.inc)+'</td><td>'+gbp(r.out)+'</td><td>'+gbp(r.sav)+'</td><td>'+(r.inc?Math.round(r.sav/r.inc*100)+"%":"–")+'</td><td><button class="btn ghost sm" data-del="fin" data-id="'+esc(r.m)+'">Remove</button></td></tr>'}).join("")+'</table></div>':'<div class="empty">No months yet. Add your first above.</div>';
-  h+='<p class="note">Entered by hand. Nothing here connects to a bank.</p></div>';
-  h+='<div class="card"><h3>Weekly brief</h3><p class="note">Claude reads everything you have logged and tells you what needs attention.</p><button class="btn" data-ai="brief">Generate brief</button><div class="ai" id="ai-brief"></div></div></div>';
+  h+='<div class="cols2"><section class="card"><h3>Money</h3>';
+  h+=rows.length?'<div class="scroll"><table><tr><th>Month</th><th>Income</th><th>Out</th><th>Saved</th><th>Rate</th><th></th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.m)+'</td><td>'+gbp(r.inc)+'</td><td>'+gbp(r.out)+'</td><td>'+gbp(r.sav)+'</td><td>'+(r.inc?Math.round(r.sav/r.inc*100)+"%":"–")+'</td><td><button class="btn ghost sm" data-del="fin" data-id="'+esc(r.m)+'" aria-label="Remove '+esc(r.m)+'">Remove</button></td></tr>'}).join("")+'</table></div>':'<p class="empty">No months logged yet.</p>';
+  h+='<details class="fold" id="money"'+(rows.length?'':' open')+'><summary>Log a month</summary><form data-form="fin"><div class="fields"><div class="f-wide"><label for="f-m">Month</label><input id="f-m" type="month" value="'+ym+'" required></div><div><label for="f-i">Income <span>£</span></label><input id="f-i" type="number" inputmode="decimal" step="1" min="0" placeholder="0" required></div><div><label for="f-o">Outgoings <span>£</span></label><input id="f-o" type="number" inputmode="decimal" step="1" min="0" placeholder="0" required></div><div class="f-wide"><label for="f-s">Saved <span>£</span></label><input id="f-s" type="number" inputmode="decimal" step="1" min="0" placeholder="0" required></div></div><button class="btn block">Save month</button></form></details>';
+  h+='<p class="note">Entered by hand. Nothing here connects to a bank.</p></section>';
+  h+='<section class="card"><h3>Weekly brief</h3><p class="note">Claude reads everything you have logged and tells you what needs attention.</p><button class="btn" data-ai="brief">Generate brief</button><div class="ai" id="ai-brief"></div></section></div>';
   return h;
 }
 
 /* ---------- Mentor ---------- */
 function vMentor(){
-  var h='<h2>Infrastructure mentor</h2><div class="grid"><div class="card"><h3>Topic ratings</h3><p class="note">Rate your confidence 0 (never touched) to 5 (could teach it). Be harsh; the mentor uses these to choose what to drill.</p>';
+  var rated=Object.keys(S.mentor.c).length, rd=readiness();
+  var weak=TOPICS.map(function(t,i){return {i:i,c:S.mentor.c[i]||0,t:t[1].split(":")[0]}}).sort(function(a,b){return a.c-b.c}).slice(0,3);
+  var h=head("Infrastructure mentor","Rate yourself honestly. The mentor drills whatever you rate lowest.");
+  h+='<div class="split"><div class="aside"><section class="card"><div class="lbl">Readiness</div><div class="big">'+rd+'%</div><div class="bar"><i style="width:'+rd+'%"></i></div>';
+  h+=rated?'<p class="note">Weakest: '+weak.map(function(w){return esc(w.t)+" ("+w.c+")"}).join("; ")+'</p>':'<p class="note">Rate the topics on the list to get a score.</p>';
+  h+='<div class="stack-sm"><button class="btn block" data-ai="quiz">Quiz me on my weakest topic</button><button class="btn ghost block" data-ai="plan">4-week study plan</button></div></section>';
+  h+='<section class="card"><h3>Ask the mentor</h3><label for="m-q">Question, or paste your answer to the last quiz question</label><textarea id="m-q"></textarea><div class="stack-sm"><button class="btn block" data-ai="ask">Ask</button></div><div class="ai" id="ai-mentor"></div><p class="note">The mentor is Claude with your ratings and role as context. Quiz answers are marked against what Claude knows, not an official syllabus, so check anything surprising in vendor docs.</p></section></div>';
+  h+='<section class="card"><h3>Topic ratings</h3><p class="note">0 = never touched, 5 = could teach it.</p>';
   var area="";
   TOPICS.forEach(function(t,i){
-    if(t[0]!==area){area=t[0];h+='<h3 style="margin-top:14px">'+esc(area)+'</h3>'}
-    var c=S.mentor.c[i]||0;
-    h+='<div class="topic"><div>'+esc(t[1].split(":")[0])+'<small>'+esc(t[1].split(":").slice(1).join(":").trim())+'</small></div><select aria-label="Confidence for '+esc(t[1].split(":")[0])+'" data-conf="'+i+'">'+[0,1,2,3,4,5].map(function(n){return '<option'+(n===c?" selected":"")+'>'+n+'</option>'}).join("")+'</select></div>';
+    if(t[0]!==area){
+      area=t[0];
+      var idx=[];TOPICS.forEach(function(x,j){if(x[0]===area)idx.push(j)});
+      h+='<div class="grp"><h4>'+esc(area)+'</h4><span class="note" style="margin:0">avg '+f1(avg(idx.map(function(j){return S.mentor.c[j]||0})))+' / 5</span></div>';
+    }
+    var c=S.mentor.c[i], name=t[1].split(":")[0], sub=t[1].split(":").slice(1).join(":").trim();
+    h+='<div class="topic"><b>'+esc(name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'<div class="seg" role="group" aria-label="Confidence for '+esc(name)+'">'+[0,1,2,3,4,5].map(function(n){return '<button type="button" data-conf="'+i+'" data-v="'+n+'" aria-pressed="'+(c!=null&&Number(c)===n)+'">'+n+'</button>'}).join("")+'</div></div>';
   });
-  h+='</div><div><div class="card"><h3>Readiness '+readiness()+'%</h3><div class="bar"><i style="width:'+readiness()+'%"></i></div>';
-  var weak=TOPICS.map(function(t,i){return {i:i,c:S.mentor.c[i]||0,t:t[1].split(":")[0]}}).sort(function(a,b){return a.c-b.c}).slice(0,3);
-  h+='<p class="note" style="margin-top:10px">Weakest three: '+weak.map(function(w){return esc(w.t)+" ("+w.c+")"}).join("; ")+'</p>';
-  h+='<div class="row"><button class="btn" data-ai="quiz">Quiz me on my weakest topic</button><button class="btn ghost" data-ai="plan">4-week study plan</button></div></div>';
-  h+='<div class="card" style="margin-top:12px"><h3>Ask the mentor</h3><label for="m-q">Question, or paste your answer to the last quiz question</label><textarea id="m-q" rows="4"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-ai="ask">Ask</button></div></div>';
-  h+='<div class="card" style="margin-top:12px"><div class="ai" id="ai-mentor" style="margin-top:0"></div><p class="note">The mentor is Claude with your ratings and role as context. Quiz answers are marked against what Claude knows, not an official syllabus, so check anything surprising in vendor docs.</p></div></div></div>';
-  return h;
+  return h+'</section></div>';
 }
 function mentorCtx(){
   return "Learner: senior DevOps/infrastructure engineer (about 6 years), UK civil service. Strong: Terraform, AWS (EC2, EFS, ALB, Route53, ACM, VPC, Lambda, S3), HashiCorp Vault PKI, GitLab CI/CD, RHEL/Ansible, hardened images. Moving to an Azure platform team that runs on Azure landing zones. Aim: be ready for senior/staff-level infrastructure roles. Self-ratings (0-5): "+TOPICS.map(function(t,i){return t[1].split(":")[0]+"="+(S.mentor.c[i]||0)}).join("; ")+". ";
@@ -260,20 +411,27 @@ function mentorCtx(){
 var HM=[["w","Weight","kg",1],["sl","Sleep","h",1],["st","Steps","",0],["hr","Resting HR","bpm",0],["tr","Training","min",0],["mo","Mood (1-5)","",1]];
 function vHealth(){
   var sorted=S.health.slice().sort(function(a,b){return a.d<b.d?-1:1});
-  var h='<h2>Health analyst</h2>'+syncCard()+'<div class="card"><h3>Log a day</h3><form class="form" data-form="health"><div><label for="h-d">Date</label><input id="h-d" type="date" value="'+today()+'" required></div>'+
-   HM.map(function(m){return '<div><label for="h-'+m[0]+'">'+m[1]+(m[2]?" ("+m[2]+")":"")+'</label><input id="h-'+m[0]+'" type="number" step="any"></div>'}).join("")+'<button class="btn">Save</button></form><p class="note">Same date overwrites that day. Enter whatever you have; blanks are fine. Nothing syncs from a watch or phone yet, so this is manual.</p></div>';
-  h+='<div class="grid" style="margin-top:12px">';
-  HM.forEach(function(m){
-    var vals=sorted.map(function(r){return r[m[0]]});
-    var rec=avg(lastN(vals,7)), base=avg(vals.slice(-35,-7)), d=(rec!=null&&base!=null)?rec-base:null;
-    h+='<div class="card tile"><div class="lbl">'+m[1]+'</div><div class="big">'+f1(rec,m[3])+' <span class="sub">'+m[2]+'</span></div><div class="sub">7-entry avg'+(d==null?"":" vs prior: "+(d>0?"+":"")+f1(d,m[3]))+'</div>'+spark(lastN(vals,30),220,44)+'</div>';
-  });
-  h+='</div>';
+  var h=head("Health","Log a day in under a minute. Trends appear after two entries.");
+  h+='<section class="card"><h3>Log a day</h3><form data-form="health"><div class="fields"><div><label for="h-d">Date</label><input id="h-d" type="date" value="'+today()+'" required></div>'+
+   HM.filter(function(m){return m[0]!=="mo"}).map(function(m){return '<div><label for="h-'+m[0]+'">'+m[1]+(m[2]?" <span>"+m[2]+"</span>":"")+'</label><input id="h-'+m[0]+'" type="number" inputmode="decimal" step="any" placeholder="–"></div>'}).join("")+
+   '<div class="f-wide"><label id="mo-l">Mood</label><div class="seg" role="radiogroup" aria-labelledby="mo-l">'+[1,2,3,4,5].map(function(n){return '<label class="chip"><input type="radio" name="h-mo" value="'+n+'"><span>'+n+'</span></label>'}).join("")+'</div><div class="scale"><span>Low</span><span>High</span></div></div></div>'+
+   '<button class="btn block">Save entry</button></form><p class="note">Same date overwrites that day. Fill in what you have; blanks are fine.</p></section>';
+  if(sorted.length<2){
+    h+='<section class="card"><h3>Trends</h3><p class="empty">Your 7-entry averages and trend lines show up here once you have logged two days.</p></section>';
+  }else{
+    h+='<div class="grid metrics">';
+    HM.forEach(function(m){
+      var vals=sorted.map(function(r){return r[m[0]]});
+      var rec=avg(lastN(vals,7)), base=avg(vals.slice(-35,-7)), d=(rec!=null&&base!=null)?rec-base:null;
+      h+='<div class="card tile"><span class="lbl">'+m[1]+'</span><span class="big">'+f1(rec,m[3])+' <span class="sub" style="display:inline">'+m[2]+'</span></span><span class="sub">7-entry avg'+(d==null?"":", "+(d>0?"+":"")+f1(d,m[3])+" vs prior")+'</span>'+spark(lastN(vals,30),220,44)+'</div>';
+    });
+    h+='</div>';
+  }
   var obs=healthFlags(sorted);
-  h+='<div class="card" style="margin-top:12px"><h3>Rule-based flags</h3>'+(obs.length?'<ul>'+obs.map(function(o){return '<li class="'+o[0]+'">'+esc(o[1])+'</li>'}).join("")+'</ul>':'<div class="empty">Nothing flagged. Log at least 5 days to get flags.</div>')+'<div class="row"><button class="btn" data-ai="health">Analyse my trends</button></div><div class="ai" id="ai-health"></div><p class="note">This spots patterns in your own numbers. It is not medical advice; see a GP about anything that worries you.</p></div>';
+  h+='<section class="card"><h3>Flags and analysis</h3>'+(obs.length?'<ul style="margin:0 0 12px;padding-left:20px">'+obs.map(function(o){return '<li class="'+o[0]+'">'+esc(o[1])+'</li>'}).join("")+'</ul>':'<p class="empty">Nothing flagged. Log at least 5 days to get flags.</p>')+'<button class="btn" data-ai="health">Analyse my trends</button><div class="ai" id="ai-health"></div><p class="note">This spots patterns in your own numbers. It is not medical advice; see a GP about anything that worries you.</p></section>';
   var rows=sorted.slice(-14).reverse();
-  h+='<div class="card scroll" style="margin-top:12px"><h3>Recent entries</h3>'+(rows.length?'<table><tr><th>Date</th>'+HM.map(function(m){return '<th>'+m[1]+'</th>'}).join("")+'<th></th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.d)+'</td>'+HM.map(function(m){return '<td>'+f1(r[m[0]],m[3])+'</td>'}).join("")+'<td><button class="btn ghost sm" data-del="health" data-id="'+esc(r.d)+'">Remove</button></td></tr>'}).join("")+'</table>':'<div class="empty">No entries yet.</div>')+'</div>';
-  return h;
+  h+='<section class="card"><h3>Recent entries</h3>'+(rows.length?'<div class="scroll"><table><tr><th>Date</th>'+HM.map(function(m){return '<th>'+m[1].replace(" (1-5)","")+'</th>'}).join("")+'<th></th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.d)+'</td>'+HM.map(function(m){return '<td>'+f1(r[m[0]],m[3])+'</td>'}).join("")+'<td><button class="btn ghost sm" data-del="health" data-id="'+esc(r.d)+'" aria-label="Remove '+esc(r.d)+'">Remove</button></td></tr>'}).join("")+'</table></div>':'<p class="empty">No entries yet.</p>')+'</section>';
+  return h+syncCard();
 }
 function healthFlags(s){
   var o=[];if(s.length<5)return o;
@@ -299,35 +457,39 @@ function diveScore(x){
   return {score:score,label:score>=75?"Go":score>=50?"Marginal":"Stay in",cls:score>=75?"good":score>=50?"warn":"bad"};
 }
 function vDive(){
-  var h='<h2>Spearfishing intelligence</h2><div class="grid"><div class="card"><h3>Conditions check</h3><div class="form"><div><label for="c-v">Visibility (m)</label><input id="c-v" type="number" step="0.5" value="5"></div><div><label for="c-t">Water temp (°C)</label><input id="c-t" type="number" step="0.5" value="10"></div><div><label for="c-s">Swell (m)</label><input id="c-s" type="number" step="0.1" value="0.5"></div><div><label for="c-w">Wind (kn)</label><input id="c-w" type="number" step="1" value="8"></div></div><div id="c-out" style="margin-top:10px"></div><div class="form" style="margin-top:10px"><div><label for="c-tgt">Your vis target (m)</label><input id="c-tgt" type="number" step="0.5" value="'+esc(S.cfg.visTarget)+'"></div></div><p class="note">Score = 50 visibility vs your target, 25 swell, 15 wind, 10 water temp. These weights are my starting guess, not calibrated. Your own log below is what makes it yours. There is no live forecast feed in this page yet: type in what Magicseaweed-style forecasts or your DepthViz model say.</p></div>';
-  h+='<div class="card"><h3>Log a dive</h3><form class="form" data-form="dive"><div><label for="d-d">Date</label><input id="d-d" type="date" value="'+today()+'" required></div><div><label for="d-site">Site</label><input id="d-site" required></div><div><label for="d-v">Vis (m)</label><input id="d-v" type="number" step="0.5" required></div><div><label for="d-t">Temp (°C)</label><input id="d-t" type="number" step="0.5"></div><div><label for="d-s">Swell (m)</label><input id="d-s" type="number" step="0.1"></div><div><label for="d-w">Wind (kn)</label><input id="d-w" type="number"></div><div><label for="d-c">Fish landed</label><input id="d-c" type="number" min="0" value="0"></div><div><label for="d-n">Notes</label><input id="d-n"></div><button class="btn">Log dive</button></form></div></div>';
+  var h=head("Spearfishing","Check conditions before you go, log dives after.");
+  h+='<div class="cols2"><section class="card"><h3>Conditions check</h3><div id="c-out" class="score"></div><div class="fields"><div><label for="c-v">Visibility <span>m</span></label><input id="c-v" type="number" inputmode="decimal" step="0.5" value="5"></div><div><label for="c-t">Water temp <span>°C</span></label><input id="c-t" type="number" inputmode="decimal" step="0.5" value="10"></div><div><label for="c-s">Swell <span>m</span></label><input id="c-s" type="number" inputmode="decimal" step="0.1" value="0.5"></div><div><label for="c-w">Wind <span>kn</span></label><input id="c-w" type="number" inputmode="decimal" step="1" value="8"></div><div class="f-wide"><label for="c-tgt">Your visibility target <span>m</span></label><input id="c-tgt" type="number" inputmode="decimal" step="0.5" value="'+esc(S.cfg.visTarget)+'"></div></div><details class="fold"><summary>How the score works</summary><p class="note">Score = 50 visibility vs your target, 25 swell, 15 wind, 10 water temp. These weights are my starting guess, not calibrated. Your own log is what makes it yours. There is no live forecast feed in this page yet: type in what Magicseaweed-style forecasts or your DepthViz model say.</p></details></section>';
+  h+='<section class="card"><h3>Log a dive</h3><form data-form="dive"><div class="fields"><div><label for="d-d">Date</label><input id="d-d" type="date" value="'+today()+'" required></div><div><label for="d-site">Site</label><input id="d-site" placeholder="Where?" required></div><div><label for="d-v">Vis <span>m</span></label><input id="d-v" type="number" inputmode="decimal" step="0.5" required></div><div><label for="d-t">Temp <span>°C</span></label><input id="d-t" type="number" inputmode="decimal" step="0.5"></div><div><label for="d-s">Swell <span>m</span></label><input id="d-s" type="number" inputmode="decimal" step="0.1"></div><div><label for="d-w">Wind <span>kn</span></label><input id="d-w" type="number" inputmode="decimal"></div><div><label for="d-c">Fish landed</label><input id="d-c" type="number" inputmode="numeric" min="0" value="0"></div><div><label for="d-n">Notes</label><input id="d-n"></div></div><button class="btn block">Log dive</button></form></section></div>';
   var D=S.dives.slice().sort(function(a,b){return a.d<b.d?1:-1});
+  if(!D.length)return h+'<section class="card"><h3>Dive log</h3><p class="empty">No dives logged yet. Your first entry above unlocks site stats and the score-vs-catch comparison.</p></section>';
   var sites={};D.forEach(function(x){var k=x.site||"Unnamed";(sites[k]=sites[k]||[]).push(x)});
-  h+='<div class="grid" style="margin-top:12px"><div class="card"><h3>By site</h3>'+(D.length?'<div class="scroll"><table><tr><th>Site</th><th>Dives</th><th>Avg vis</th><th>Best vis</th><th>Fish</th></tr>'+Object.keys(sites).sort(function(a,b){return avg(sites[b].map(function(x){return x.vis}))-avg(sites[a].map(function(x){return x.vis}))}).map(function(k){var r=sites[k];return '<tr><td>'+esc(k)+'</td><td>'+r.length+'</td><td>'+f1(avg(r.map(function(x){return x.vis})))+'</td><td>'+f1(Math.max.apply(null,r.map(function(x){return x.vis||0})))+'</td><td>'+r.reduce(function(s,x){return s+(x.c||0)},0)+'</td></tr>'}).join("")+'</table></div>':'<div class="empty">Log dives to see site stats.</div>');
+  h+='<section class="card"><h3>Dive log</h3><div class="scroll"><table><tr><th>Date</th><th>Site</th><th>Vis</th><th>Swell</th><th>Wind</th><th>Fish</th><th>Score</th><th></th></tr>'+D.slice(0,20).map(function(x){var s=diveScore(x);return '<tr><td>'+esc(x.d)+'</td><td>'+esc(x.site)+'</td><td>'+f1(x.vis)+'</td><td>'+f1(x.swell)+'</td><td>'+f1(x.wind,0)+'</td><td>'+(x.c||0)+'</td><td class="'+s.cls+'">'+s.score+'</td><td><button class="btn ghost sm" data-del="dive" data-id="'+esc(x.id)+'" aria-label="Remove dive at '+esc(x.site)+'">Remove</button></td></tr>'}).join("")+'</table></div></section>';
+  h+='<section class="card"><h3>By site</h3><div class="scroll"><table><tr><th>Site</th><th>Dives</th><th>Avg vis</th><th>Best vis</th><th>Fish</th></tr>'+Object.keys(sites).sort(function(a,b){return avg(sites[b].map(function(x){return x.vis}))-avg(sites[a].map(function(x){return x.vis}))}).map(function(k){var r=sites[k];return '<tr><td>'+esc(k)+'</td><td>'+r.length+'</td><td>'+f1(avg(r.map(function(x){return x.vis})))+'</td><td>'+f1(Math.max.apply(null,r.map(function(x){return x.vis||0})))+'</td><td>'+r.reduce(function(s,x){return s+(x.c||0)},0)+'</td></tr>'}).join("")+'</table></div>';
   var w=D.filter(function(x){return x.c>0}),n=D.filter(function(x){return !(x.c>0)});
   if(w.length>=3&&n.length>=3)h+='<p class="note">Average score on dives with fish: '+f1(avg(w.map(function(x){return diveScore(x).score})),0)+', without: '+f1(avg(n.map(function(x){return diveScore(x).score})),0)+'. '+(w.length+n.length)+' dives is still a small sample.</p>';
   else h+='<p class="note">Needs 3+ dives with and without fish before a score-vs-catch comparison means anything.</p>';
-  h+='<div class="row"><button class="btn" data-ai="dive">Analyse my dive log</button></div><div class="ai" id="ai-dive"></div></div>';
-  h+='<div class="card scroll"><h3>Dive log</h3>'+(D.length?'<table><tr><th>Date</th><th>Site</th><th>Vis</th><th>Swell</th><th>Wind</th><th>Fish</th><th>Score</th><th></th></tr>'+D.slice(0,20).map(function(x){var s=diveScore(x);return '<tr><td>'+esc(x.d)+'</td><td>'+esc(x.site)+'</td><td>'+f1(x.vis)+'</td><td>'+f1(x.swell)+'</td><td>'+f1(x.wind,0)+'</td><td>'+(x.c||0)+'</td><td class="'+s.cls+'">'+s.score+'</td><td><button class="btn ghost sm" data-del="dive" data-id="'+esc(x.id)+'">Remove</button></td></tr>'}).join("")+'</table>':'<div class="empty">No dives logged.</div>')+'</div></div>';
-  return h;
+  return h+'<button class="btn" data-ai="dive">Analyse my dive log</button><div class="ai" id="ai-dive"></div></section>';
 }
 function updateCond(){
   var g=function(id){return num($("#"+id).value)};
   var r=diveScore({vis:g("c-v"),temp:g("c-t"),swell:g("c-s"),wind:g("c-w")});
-  $("#c-out").innerHTML='<span class="big '+r.cls+'" style="font:700 34px var(--font-display)">'+r.score+'</span> <span class="pill '+r.cls+'">'+r.label+'</span>';
+  var msg=r.label==="Go"?"Looks good.":r.label==="Marginal"?"Worth a look, but expect to be picky.":"Probably not worth getting in.";
+  $("#c-out").innerHTML='<span class="score-n '+r.cls+'">'+r.score+'</span><span class="pill '+r.cls+'">'+r.label+'</span><span class="note" style="margin:0">'+msg+'</span>';
 }
 
 /* ---------- Family ---------- */
 function vFamily(){
-  var F=S.fam;
-  var h='<h2>Family operating system</h2><div class="grid"><div class="card"><h3>Tasks</h3><form class="form" data-form="task"><div style="grid-column:span 2"><label for="t-t">Task</label><input id="t-t" required></div><div><label for="t-w">Who</label><select id="t-w">'+F.members.map(function(m){return '<option>'+esc(m)+'</option>'}).join("")+'</select></div><div><label for="t-d">Due</label><input id="t-d" type="date"></div><button class="btn">Add</button></form>';
+  var F=S.fam, td=today(), dow=(new Date().getDay()+6)%7;
+  var h=head("Family","Tasks, events and the week's meals in one place.");
+  h+='<div class="cols2"><section class="card"><h3>Tasks</h3><form data-form="task"><div class="qa-row"><label class="sr" for="t-t">Task</label><input id="t-t" placeholder="Add a task…" required><button class="btn">Add</button></div><div class="qa-opts"><div><label for="t-w">Who</label><select id="t-w">'+F.members.map(function(m){return '<option>'+esc(m)+'</option>'}).join("")+'</select></div><div><label for="t-d">Due (optional)</label><input id="t-d" type="date"></div></div></form>';
   var T=F.tasks.slice().sort(function(a,b){return (a.done-b.done)||((a.due||"9")<(b.due||"9")?-1:1)});
-  h+=T.length?T.map(function(t){var od=!t.done&&t.due&&t.due<today();return '<div class="task'+(t.done?" done":"")+'"><input type="checkbox" aria-label="Done" data-tdone="'+esc(t.id)+'"'+(t.done?" checked":"")+'><span style="flex:1">'+esc(t.t)+'</span><small class="note">'+esc(t.who)+(t.due?" · "+esc(t.due):"")+'</small>'+(od?'<span class="pill bad">overdue</span>':"")+'<button class="btn ghost sm" data-del="task" data-id="'+esc(t.id)+'">×</button></div>'}).join(""):'<div class="empty">No tasks.</div>';
-  h+='</div><div class="card"><h3>Events</h3><form class="form" data-form="event"><div style="grid-column:span 2"><label for="e-t">Event</label><input id="e-t" required></div><div><label for="e-d">Date</label><input id="e-d" type="date" required></div><button class="btn">Add</button></form>';
-  var E=F.events.slice().sort(function(a,b){return a.d<b.d?-1:1}).filter(function(e){return e.d>=today()});
-  h+=E.length?E.map(function(e){return '<div class="task"><span style="flex:1">'+esc(e.t)+'</span><small class="note">'+esc(e.d)+'</small><button class="btn ghost sm" data-del="event" data-id="'+esc(e.id)+'">×</button></div>'}).join(""):'<div class="empty">No upcoming events.</div>';
-  h+='</div></div><div class="grid" style="margin-top:12px"><div class="card"><h3>Meal plan</h3>'+DAYS.map(function(d){return '<div class="row" style="margin-bottom:6px"><label for="ml-'+d+'" style="width:34px;margin:0">'+d+'</label><input id="ml-'+d+'" data-meal="'+d+'" value="'+esc(F.meals[d]||"")+'" style="flex:1"></div>'}).join("")+'</div>';
-  h+='<div class="card"><h3>People</h3><label for="mem">Household members, comma separated</label><input id="mem" value="'+esc(F.members.join(", "))+'"><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="members">Update</button></div><h3 style="margin-top:16px">Plan my week</h3><p class="note">Claude reads tasks, events and meals, spots clashes and gaps, and proposes who does what.</p><button class="btn" data-ai="family">Plan the week</button><div class="ai" id="ai-family"></div></div></div>';
+  h+=T.length?T.map(function(t){var od=!t.done&&t.due&&t.due<td;return '<div class="task'+(t.done?" done":"")+'"><input type="checkbox" aria-label="Done: '+esc(t.t)+'" data-tdone="'+esc(t.id)+'"'+(t.done?" checked":"")+'><span style="flex:1">'+esc(t.t)+'</span><small class="note">'+esc(t.who)+(t.due?" · "+esc(t.due):"")+'</small>'+(od?'<span class="pill bad">overdue</span>':"")+'<button class="btn ghost sm" data-del="task" data-id="'+esc(t.id)+'" aria-label="Delete task">×</button></div>'}).join(""):'<p class="empty">No tasks. Add one above.</p>';
+  h+='</section><section class="card"><h3>Events</h3><form data-form="event"><div class="qa-row"><label class="sr" for="e-t">Event</label><input id="e-t" placeholder="Add an event…" required><button class="btn">Add</button></div><div class="qa-opts"><div><label for="e-d">Date</label><input id="e-d" type="date" required></div></div></form>';
+  var E=F.events.slice().sort(function(a,b){return a.d<b.d?-1:1}).filter(function(e){return e.d>=td});
+  h+=E.length?E.map(function(e){return '<div class="task"><span style="flex:1">'+esc(e.t)+'</span><small class="note">'+esc(e.d)+'</small><button class="btn ghost sm" data-del="event" data-id="'+esc(e.id)+'" aria-label="Delete event">×</button></div>'}).join(""):'<p class="empty">No upcoming events.</p>';
+  h+='</section></div><div class="cols2"><section class="card"><h3>Meal plan</h3>'+DAYS.map(function(d,i){return '<div class="meal'+(i===dow?' today':'')+'"><label for="ml-'+d+'">'+d+'</label><input id="ml-'+d+'" data-meal="'+d+'" placeholder="Add a meal" value="'+esc(F.meals[d]||"")+'"></div>'}).join("")+'</section>';
+  h+='<div class="aside"><section class="card"><h3>Plan my week</h3><p class="note">Claude reads tasks, events and meals, spots clashes and gaps, and proposes who does what.</p><button class="btn" data-ai="family">Plan the week</button><div class="ai" id="ai-family"></div></section>';
+  h+='<details class="card fold"><summary>Household members</summary><label for="mem">Comma separated</label><input id="mem" value="'+esc(F.members.join(", "))+'"><div class="stack-sm"><button class="btn ghost" data-act="members">Update</button></div></details></div></div>';
   return h;
 }
 
@@ -347,10 +509,14 @@ function promptFor(kind){
 /* ---------- events ---------- */
 document.addEventListener("click",async function(e){
   var t=e.target.closest("button,[data-tab]");if(!t)return;
-  if(t.dataset.tab){tab=t.dataset.tab;location.hash=tab;render();return}
+  if(t.dataset.tab){tab=t.dataset.tab;location.hash=tab;render();window.scrollTo(0,0);return}
   if(t.dataset.act==="signout"){await sb.auth.signOut();session=null;S=null;ingestToken=null;setStatus("");render();return}
   if(!S)return;
+  if(t.dataset.act==="openmoney"){var dd=$("#money");if(dd){dd.open=true;dd.scrollIntoView({behavior:"smooth",block:"center"})}return}
+  if(t.dataset.copy){var inp=$("#"+t.dataset.copy);try{await navigator.clipboard.writeText(inp.value);var ot=t.textContent;t.textContent="Copied";setTimeout(function(){t.textContent=ot},1500)}catch(err){inp.type="text";inp.select()}return}
+  if(t.dataset.conf!=null){var ci=parseInt(t.dataset.conf,10),cv=parseInt(t.dataset.v,10);if(await run(sb.from("mentor_ratings").upsert({user_id:uidv,topic_id:ci,rating:cv},{onConflict:"user_id,topic_id"}))){S.mentor.c[ci]=cv;var sy=window.scrollY;render();window.scrollTo(0,sy)}return}
   if(t.dataset.act==="mktoken"){
+    if(ingestToken&&!confirm("Replace the token? Any Shortcut using the old one will stop working."))return;
     var tok=crypto.randomUUID().replace(/-/g,"")+crypto.randomUUID().replace(/-/g,"");
     var ok=await run(sb.from("ingest_tokens").upsert({user_id:uidv,token:tok},{onConflict:"user_id"}));
     if(ok){ingestToken=tok;render()}return;
@@ -362,6 +528,7 @@ document.addEventListener("click",async function(e){
   }
   if(t.dataset.del){
     var k=t.dataset.del,id=t.dataset.id,table,col;
+    if((k==="fin"||k==="health"||k==="dive")&&!confirm("Remove this entry?"))return;
     if(k==="fin"){table="finance_months";col="month"}
     if(k==="health"){table="health_entries";col="day"}
     if(k==="dive"){table="dives";col="id"}
@@ -419,7 +586,7 @@ document.addEventListener("submit",async function(e){
   }
   if(f==="health"){
     var day=g("h-d"),cols={w:"weight",sl:"sleep",st:"steps",hr:"resting_hr",tr:"training_min",mo:"mood"},pl={user_id:uidv,day:day},vals={};
-    HM.forEach(function(m){var v=num(g("h-"+m[0]));if(v!=null){pl[cols[m[0]]]=v;vals[m[0]]=v}});
+    HM.forEach(function(m){var v=m[0]==="mo"?num((document.querySelector('input[name="h-mo"]:checked')||{}).value):num(g("h-"+m[0]));if(v!=null){pl[cols[m[0]]]=v;vals[m[0]]=v}});
     if(!await run(sb.from("health_entries").upsert(pl,{onConflict:"user_id,day"})))return;
     var row=S.health.filter(function(x){return x.d===day})[0];
     if(!row){row={d:day,w:null,sl:null,st:null,hr:null,tr:null,mo:null};S.health.push(row)}
